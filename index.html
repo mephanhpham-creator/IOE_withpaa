@@ -182,6 +182,8 @@ h2 .sel{font:800 24px var(--font-display)}
     document.getElementById('done-n').textContent = document.querySelectorAll('#hub-done > a').length;
   }
   who.onsubmit = e => { e.preventDefault(); const n = document.getElementById('fix-name').value.trim(); try { localStorage.setItem('ts-name', n); } catch (er) {} look(n); history(n); doneSets(n); };
+  document.getElementById('todo-n').textContent = document.querySelectorAll('#hub-todo > a').length + ' bài';
+  document.getElementById('done-n').textContent = document.querySelectorAll('#hub-done > a').length;
   look(name); history(name); doneSets(name);
 })();
 </script>
