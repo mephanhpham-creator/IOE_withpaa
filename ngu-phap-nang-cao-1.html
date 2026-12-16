@@ -176,7 +176,8 @@ function playClip(id, btn, onEnd) {
   player = new Audio(SETS[EXAM_ID].audio[id]); playingId = id;
   if (btn) { btn.classList.add('on'); btn.textContent = '■'; }
   player.onended = () => { player = null; playingId = null; if (btn) { btn.classList.remove('on'); btn.textContent = '▶'; } if (onEnd) onEnd(); };
-  player.play().catch(() => { stopAudio(); });
+  const pl = player; player.onerror = () => { if (player !== pl) return; stopAudio(); alert('Chưa tải được file nghe. Em kiểm tra mạng rồi bấm nghe lại.'); };
+  player.play().catch(e => { if (player !== pl || (e && e.name === 'AbortError')) return; stopAudio(); alert('Máy chưa phát được tiếng (' + (e && e.name || 'lỗi') + '). Em mở trang Kiểm tra loa: ' + location.href.replace(/[^/]*$/, '') + 'kiem-tra-loa.html'); });
   return true;
 }
 

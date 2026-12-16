@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra loa</title>
+<style>
+body{font:18px/1.6 system-ui,Segoe UI,Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 18px;color:#24313f;background:#fbfaf6}
+h1{font-size:28px}button{font:700 18px inherit;padding:14px 22px;border-radius:14px;border:2px solid #3b82c4;background:#e8f2fb;cursor:pointer;margin:6px 0}
+.box{background:#fff;border:1px solid #dde3ea;border-radius:16px;padding:16px 20px;margin:16px 0}.ok{color:#1d7a3a;font-weight:700}.bad{color:#b3261e;font-weight:700}
+code{background:#f1f3f6;padding:2px 6px;border-radius:6px;font-size:15px;word-break:break-all}
+</style></head><body>
+<h1>Kiểm tra loa trước khi làm bài nghe</h1>
+<p>Bấm lần lượt 2 nút dưới đây. Nghe được tiếng thì máy đã sẵn sàng. Nếu không nghe được, chụp màn hình trang này gửi cô.</p>
+<div class="box"><b>Bước 1. Tiếng “bíp”</b><br><button id="b1">▶ Phát tiếng bíp</button><div id="r1"></div></div>
+<div class="box"><b>Bước 2. Giọng đọc tiếng Anh (giống bài nghe)</b><br><button id="b2">▶ Phát giọng đọc</button><div id="r2"></div></div>
+<div class="box"><b>Nếu không nghe được</b>
+<ol><li>Nhìn góc phải dưới màn hình: biểu tượng loa 🔊 không có dấu ✕, âm lượng không để 0. Thử bấm phím tăng âm lượng trên bàn phím HP (phím F3 / F4 có hình loa, có máy phải giữ phím Fn).</li>
+<li>Nếu cắm tai nghe: thử rút ra hoặc cắm chặt lại.</li>
+<li>Nhìn tab trình duyệt ở trên cùng: nếu có hình loa gạch chéo 🔇, bấm chuột phải vào tab → chọn <b>Bật âm thanh trang web</b> (Unmute site).</li>
+<li>Thử mở trang bằng trình duyệt khác (Chrome hoặc Microsoft Edge).</li></ol></div>
+<div class="box"><b>Thông tin máy</b> (để cô kiểm tra)<div id="info"></div></div>
+<script>
+const $ = s => document.querySelector(s);
+const show = (el, ok, msg) => { el.innerHTML = `<span class="${ok ? 'ok' : 'bad'}">${msg}</span>`; };
+$('#b1').onclick = async () => {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; const ctx = new C(); await ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = 0.3;
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 1.2);
+    show($('#r1'), true, `Máy đã phát tiếng bíp 1 giây (trạng thái: ${ctx.state}). Không nghe thấy → lỗi ở loa / âm lượng của máy, xem mục “Nếu không nghe được”.`);
+  } catch (e) { show($('#r1'), false, 'Trình duyệt không phát được: ' + e.name + ' – ' + e.message); }
+};
+$('#b2').onclick = () => {
+  const a = new Audio('audio/cp4-btvn/p6.mp3'); let t0 = Date.now();
+  a.onerror = () => show($('#r2'), false, 'Không tải được file nghe (mã lỗi ' + (a.error && a.error.code) + '). Kiểm tra mạng rồi thử lại.');
+  a.play().then(() => {
+    show($('#r2'), true, 'Đang phát…');
+    setTimeout(() => { show($('#r2'), a.currentTime > 0.5, a.currentTime > 0.5 ? `Máy đã phát được ${a.currentTime.toFixed(1)} giây. Nghe thấy giọng đọc → bài nghe dùng được.` : 'File chưa chạy (có thể mạng chậm). Đợi vài giây rồi bấm lại.'); a.pause(); }, 4000);
+  }).catch(e => show($('#r2'), false, 'Trình duyệt chặn phát tiếng: ' + e.name + ' – ' + e.message));
+};
+$('#info').innerHTML = `<code>${navigator.userAgent}</code><br>Phát được MP3: <b>${new Audio().canPlayType('audio/mpeg') || 'không'}</b>`;
+</script></body></html>
