@@ -161,7 +161,7 @@ function emptyAns() { return BAI.map(b => b.type === 'match' ? { found: [], wron
 function isRight(i, j, ans) {
   const b = BAI[i], a = ans[i];
   if (b.type === 'match') return a.found.includes(j);
-  return b.type === 'fill' ? (a[j] || '').toLowerCase() === b.items[j].w : a[j] === b.items[j].k;
+  return b.type === 'fill' ? (a[j] || '').toLowerCase() === b.items[j].w.toLowerCase() : a[j] === b.items[j].k;
 }
 function count(i) { return BAI[i].type === 'match' ? BAI[i].pairs.length : BAI[i].items.length; }
 function score(i, ans) { const b = BAI[i]; let c = 0; for (let j = 0; j < count(i); j++) if (isRight(i, j, ans)) c++; return Math.round(c * b.pts / count(i)); }
@@ -409,7 +409,7 @@ function wireRetry() {
     const [i, j] = box.dataset.word.split('-').map(Number), it = BAI[i].items[j];
     let val = S.retry['w' + box.dataset.word] || null;
     wireWord(box, it.m, val, v => { val = v; S.retry['w' + box.dataset.word] = v; }, false);
-    $(`[data-check="${box.dataset.word}"]`).onclick = () => { S.retry[box.dataset.word] = (val || '').toLowerCase() === it.w; keepScroll(rResult); };
+    $(`[data-check="${box.dataset.word}"]`).onclick = () => { S.retry[box.dataset.word] = (val || '').toLowerCase() === it.w.toLowerCase(); keepScroll(rResult); };
   });
 }
 function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
@@ -1143,7 +1143,7 @@ if (MODE === 'teacher') {
   function rightOf(bai, i, j, ans) {
     const b = bai[i], a = ans[i];
     if (b.type === 'match') return a.found.includes(j);
-    return b.type === 'fill' ? (a[j] || '').toLowerCase() === b.items[j].w : a[j] === b.items[j].k;
+    return b.type === 'fill' ? (a[j] || '').toLowerCase() === b.items[j].w.toLowerCase() : a[j] === b.items[j].k;
   }
   function hbars(rows) {
     return `<div class="hbars">${rows.map(r => `<div class="hbar ${r.p < 75 ? 'bad' : ''}"><span class="lbl">${esc(r.l)}</span><span class="bg"><i style="width:${r.p}%"></i><span class="m75"></span></span><span class="num"><b>${r.p}%</b> <span class="note">${esc(r.n)}</span></span></div>`).join('')}</div>`;
